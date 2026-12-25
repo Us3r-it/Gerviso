@@ -1,0 +1,23 @@
+# Profili, archivi personali e impostazioni locali
+/prova-locale/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+config.json
+.env
+.env.*
+*.log
+*.bak
+*.zip
+
+# File temporanei e strumenti di sviluppo
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+*~

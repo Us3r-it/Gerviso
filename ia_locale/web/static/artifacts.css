@@ -1,0 +1,30 @@
+.artifact-panel { flex: 0 1 48%; min-width: min(290px, 100%); max-width: 70%; display:flex; flex-direction:column; background:var(--bg); border-left:1px solid var(--border); min-height:0; z-index:12; }
+.artifact-header,.artifact-tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:12px; border-bottom:1px solid var(--border); }
+.artifact-header strong { margin-right:auto; }
+.artifact-tools select { max-width:130px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px; }
+.artifact-info { font-size:12px; color:var(--text3); padding:10px 12px; }
+.artifact-preview,.artifact-code { flex:1; min-height:0; padding:10px; display:flex; flex-direction:column; gap:8px; overflow:auto; }
+.artifact-preview iframe { width:100%; flex:1; min-height:200px; border:1px solid var(--border); border-radius:8px; background:white; }
+.artifact-code textarea { flex:1; min-height:180px; resize:none; background:var(--bg); color:var(--text); border:1px solid var(--border); padding:12px; font:13px/1.5 monospace; }
+.artifact-panel.full { position:fixed; inset:0; width:100%; max-width:none; z-index:90; }
+@media(max-width:900px){.artifact-panel{position:fixed;inset:0;max-width:none;z-index:90;}}
+
+/* Compact code cards: avoid eager syntax highlighting and layout of long sources. */
+.msg-body pre.compact-code:not(.code-expanded)>code,.msg-body pre.compact-code:not(.code-expanded)>.ln{display:none!important}
+.msg-body pre.compact-code:not(.code-expanded) .code-header{border-bottom:0;flex-wrap:wrap;gap:4px}
+
+.artifact-target{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);padding:4px 8px}
+@media(max-width:600px){.msg-body pre.compact-code .code-actions{flex-wrap:wrap}}
+.artifact-header strong{font-size:14px;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artifact-header,.artifact-tools{padding:8px 12px;gap:5px}
+.artifact-tools .btn{border:0;background:transparent;display:inline-flex;align-items:center;gap:6px}
+.artifact-tools [aria-pressed=true],.artifact-tools .btn:hover{background:var(--hover);color:var(--text)}
+.artifact-tools [data-view=code]{margin-right:auto}
+.artifact-panel [hidden]{display:none!important}
+.artifact-info{padding:6px 14px}
+.artifact-preview{padding:0;gap:0}
+.artifact-preview iframe{border:0;border-radius:0}
+.artifact-preview button{align-self:flex-end;margin:6px 12px;font-size:12px}
+@media(min-width:901px) and (max-width:1250px){
+  .app:has(.artifact-panel:not([hidden])) .sidebar{display:none}
+}

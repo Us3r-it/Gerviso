@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="ia-token" content="__TOKEN__">
+<title>Gerviso</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/hl-dark.css" id="hljsTheme">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/workspace.css">
+<link rel="stylesheet" href="/static/projects.css">
+<link rel="stylesheet" href="/static/rag.css">
+<script src="/static/highlight.min.js" defer></script>
+<script src="/static/utils.js" defer></script>
+<script src="/static/markdown.js" defer></script>
+<script src="/static/network.js" defer></script>
+<script src="/static/chats.js" defer></script>
+<script src="/static/attachments.js" defer></script>
+<script src="/static/ui.js" defer></script>
+<script src="/static/replies.js" defer></script>
+<script src="/static/settings.js" defer></script>
+<script src="/static/models.js" defer></script>
+<script src="/static/library.js" defer></script>
+<script src="/static/interactions.js" defer></script>
+<script src="/static/extensions.js" defer></script>
+<script src="/static/workspace.js" defer></script>
+<script src="/static/projects.js" defer></script>
+<script src="/static/rag.js" defer></script>
+<script src="/static/artifacts.js" defer></script>
+<link rel="stylesheet" href="/static/artifacts.css">
+<script src="/static/web-search.js" defer></script>
+<script src="/static/app.js" defer></script>
+<link rel="stylesheet" href="/static/interface.css">
+</head>
+<body>
+
+<div class="app" id="chatApp">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="logo">
+        <span class="brand" role="img" aria-label="Gerviso"></span>
+      </div>
+      <button class="icon-btn" onclick="UI.toggleSidebar()" title="Chiudi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="sb-search"><span data-icon="search" aria-hidden="true"></span>
+      <input type="text" id="chatSearch" aria-label="Cerca chat" placeholder="Cerca nelle chat" oninput="UI.filterChats(this.value)">
+    </div>
+    <button class="new-chat-btn" onclick="Chats.new()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Nuova chat
+    </button>
+    <div class="sidebar-conversations" id="sidebarConversations">
+    <div id="projectList" class="project-list"></div>
+    <div class="sb-label">
+      <span id="listLabel">Recenti</span>
+      <span class="sb-label-right">
+        <button class="sb-link" id="archiveToggle" onclick="Chats.toggleArchiveView()" title="Mostra le chat archiviate" hidden></button>
+        <span id="chatCount" style="color:var(--text3);font-weight:400"></span>
+      </span>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+    </div>
+    <div class="sel-bar" id="selBar" hidden>
+      <span id="selCount">0 selezionate</span>
+      <span class="sel-actions">
+        <button class="btn btn-secondary btn-sm" onclick="Chats.selectAll()">Tutte</button>
+        <button class="btn btn-secondary btn-sm" id="selArchive" onclick="Chats.bulk('archive')">Archivia</button>
+        <button class="btn btn-secondary btn-sm" onclick="Projects.move([...App.state.selected])">Sposta</button>
+        <button class="btn btn-danger btn-sm" onclick="Chats.bulk('delete')">Elimina</button>
+        <button class="btn btn-secondary btn-sm" onclick="Chats.endSelect()">Fine</button>
+      </span>
+    </div>
+    <div class="sb-footer">
+      <button class="footer-btn" onclick="Models.open()" data-icon="cpu">Modelli</button>
+      <button class="footer-btn" onclick="Modals.openSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Impostazioni
+      </button>
+    </div>
+  <div class="resize-handle left" id="resizeLeft" role="separator" tabindex="0" aria-label="Larghezza barra sinistra" aria-orientation="vertical"></div>
+  </aside>
+
+  <div class="overlay-bg" id="overlayBg" onclick="UI.toggleSidebar()"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <button class="icon-btn menu-mobile" aria-label="Barra sinistra" onclick="UI.toggleSidebar()" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <button class="icon-btn" id="collapseBtn" aria-controls="sidebar" onclick="UI.toggleSidebar()" title="Sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <button class="icon-btn" id="themeToggle" style="margin-right:auto" onclick="UI.toggleTheme()" title="Cambia tema" aria-label="Cambia tema" data-icon="moon"></button>
+      <div class="topbar-title" id="topbarTitle" hidden>Nuova chat</div><button id="projectScope" hidden title="Configura progetto"></button>
+      <button class="icon-btn" id="tempToggle" title="Chat temporanea" aria-label="Chat temporanea" aria-pressed="false" onclick="Workspace.toggleTemporary()" data-icon="ghost"></button>
+      <button class="icon-btn" id="saveTempBtn" hidden title="Salva chat temporanea" aria-label="Salva chat temporanea" onclick="Chats.saveTemporary()" data-icon="download"></button>
+      <button class="icon-btn" id="sessionToggle" aria-controls="sessionPanel" title="Dettagli sessione" aria-label="Dettagli sessione" aria-expanded="false" onclick="Workspace.toggleRight()" data-icon="panelright"></button>
+      <button class="icon-btn" id="findMessagesBtn" hidden onclick="Workspace.toggleMapSearch()" title="Cerca nei tuoi messaggi" aria-label="Cerca nei tuoi messaggi" aria-expanded="false" data-icon="search"></button>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+      <div class="chat-inner" id="chatInner"></div>
+    </div>
+    <nav id="messageMap" class="message-map" aria-label="Navigazione nei tuoi messaggi" hidden>
+      <div id="mapSearch" class="map-search" hidden><div class="map-search-row"><input id="mapQuery" type="search" placeholder="Cerca nei tuoi messaggi" aria-label="Cerca nei tuoi messaggi"><button class="icon-btn" title="Chiudi ricerca" aria-label="Chiudi ricerca" data-icon="x" onclick="Workspace.toggleMapSearch(false)"></button></div><div class="map-search-nav"><span id="mapCount" aria-live="polite"></span><button class="icon-btn" title="Risultato precedente" aria-label="Risultato precedente" onclick="Workspace.stepMap(-1)" data-icon="up"></button><button class="icon-btn" title="Risultato successivo" aria-label="Risultato successivo" onclick="Workspace.stepMap(1)" data-icon="down"></button></div></div>
+      <div id="mapItems" class="map-items"></div>
+    </nav>
+    <button class="go-last" id="goLastBtn" title="Vai all’ultimo messaggio (Alt+↓)" onclick="Nav.toEnd()" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+
+    <div class="input-area">
+      <div class="input-inner">
+        <button id="recoverDraft" class="btn btn-secondary btn-sm" hidden onclick="Chats.recoverDraft()"></button>
+        <div class="input-attachments" id="attachChips" role="group" aria-label="Allegati del messaggio" style="display:none"></div>
+        <div id="artifactTarget" class="artifact-target" hidden><span id="artifactTargetLabel"></span><button class="btn btn-secondary btn-sm" onclick="Artifacts.clearTarget()">Annulla</button></div>
+        <div class="input-wrapper" id="inputWrapper">
+          <textarea id="input" aria-label="Messaggio" placeholder="Scrivi un messaggio... (Shift+Enter per nuova riga)" rows="1"></textarea>
+          <div class="composer-tools">
+          <button class="icon-btn" id="toolsToggle" title="Strumenti" aria-label="Strumenti" aria-controls="toolsMenu" aria-expanded="false" data-icon="plus" onclick="Workspace.toggleTools()"></button>
+          <div class="composer-menu" id="toolsMenu" aria-label="Strumenti" hidden>
+            <button type="button" id="attachBtn" data-icon="clip" onclick="Attach.pick();Workspace.closeTools(true)">Allega documenti e immagini</button>
+            <button onclick="Workspace.closeTools(true);Modals.openSettings('prompts')" data-icon="library">Libreria dei prompt</button>
+            <select id="personaSelect" aria-label="Persona della chat" hidden></select>
+            <button id="personaToggle" aria-controls="personaMenu" aria-expanded="false" onclick="Workspace.togglePersonas()" data-icon="user"><span id="personaLabel">Persone</span></button>
+            <div class="persona-options" id="personaMenu" hidden></div>
+            <button onclick="Workspace.closeTools(true);WebUI.open('research')" data-icon="globe">Deep Research</button>
+            <button onclick="Workspace.closeTools(true);WebUI.open('tools')" data-icon="cpu">Tool calling</button>
+            <button id="artifactMode" data-icon="code" aria-pressed="false" title="Artifacts spento" onclick="Artifacts.toggle()">Artifacts</button>
+            <button onclick="Workspace.openSlash()" data-icon="slash">Comandi rapidi</button>
+            <div id="extensionTools" hidden></div>
+          </div>
+          <button class="icon-btn" id="webToggle" aria-pressed="false" onclick="WebUI.toggle()" data-icon="globe"><span>Web</span></button>
+          <button class="icon-btn" id="thinkToggle" aria-pressed="false" onclick="Workspace.toggleThinking()" data-icon="brain"><span>Thinking</span></button>
+          <span class="composer-spacer"></span>
+          <div class="composer-selection"><select id="modelSelect" aria-label="Modello" hidden></select>
+            <button class="model-picker-trigger" id="modelDetailsBtn" title="Seleziona modello e dettagli" aria-label="Seleziona modello e dettagli" aria-haspopup="dialog" onclick="Workspace.openModels()"><span id="visionBadge" hidden title="Il modello supporta immagini" aria-label="Vision" data-icon="eye"></span><span id="activeModelName">Modello</span><span data-icon="chevron"></span></button></div>
+          <button class="send-btn" id="sendBtn" aria-label="Invia messaggio" onclick="Chats.onSendClick()" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+          </div>
+        </div>
+        <div id="webIntent" class="web-intent" hidden><span id="webIntentText"></span><button type="button" class="web-text-button" onclick="Modals.openSettings('web')">Impostazioni</button></div>
+        <div class="disclaimer">
+          <span id="generationClock" class="ctx" hidden title="Tempo trascorso dall’inizio della generazione"></span>
+          <span id="destinationInfo" hidden></span><span id="modelInfo">L’IA può commettere errori. Verifica le informazioni importanti.</span>
+          <span class="mem-wrap" id="memWrap" hidden><span>·</span><button class="ctx mem-info" id="memInfo" onclick="Models.open()" title="Quanta RAM occupa il modello. Clic per aprire «Modelli e memoria»"></button></span>
+          <span>·</span>
+          <span id="ctxInfo" class="ctx" title="Stima di quanto testo sta usando la chat rispetto al limite del contesto">Contesto</span>
+          
+        </div>
+      </div>
+    </div>
+  </main>
+  <aside id="artifactPanel" class="artifact-panel" hidden aria-label="Artefatto">
+    <div class="artifact-header"><span data-icon="code"></span><strong id="artifactTitle">File</strong><button class="icon-btn" data-icon="maximize" title="Schermo intero" aria-label="Schermo intero" onclick="Artifacts.full()"></button><button class="icon-btn" aria-label="Chiudi artefatto" onclick="Artifacts.close()" data-icon="x"></button></div>
+    <div class="artifact-tools"><button class="btn btn-secondary btn-sm" data-icon="eye" data-view="preview" onclick="Artifacts.show('preview')">Anteprima</button><button class="btn btn-secondary btn-sm" data-icon="code" data-view="code" onclick="Artifacts.show('code')">Codice</button><button class="btn btn-secondary btn-sm" data-icon="copy" onclick="Artifacts.copy()">Copia</button><button class="btn btn-secondary btn-sm" onclick="Artifacts.download()">Scarica</button><button class="btn btn-secondary btn-sm" id="artifactModify" onclick="Artifacts.markTarget()">Modifica in chat</button><select id="artifactVersion" aria-label="Versione artefatto" onchange="Artifacts.choose(this.value)"></select></div>
+    <div class="artifact-info" id="artifactInfo"></div>
+    <div id="artifactPreview" class="artifact-preview"></div>
+    <div id="artifactCode" class="artifact-code" hidden><textarea id="artifactEditor" aria-label="Codice artefatto" spellcheck="false" oninput="Artifacts.edited()"></textarea><button class="btn btn-primary" onclick="Artifacts.save()">Salva nuova versione</button></div>
+  </aside>
+  <aside class="session-panel" id="sessionPanel" hidden aria-label="Dettagli sessione">
+    <div class="resize-handle right" id="resizeRight" role="separator" tabindex="0" aria-label="Larghezza barra destra" aria-orientation="vertical"></div>
+    <header><strong>Sessione</strong><button class="icon-btn" onclick="Workspace.toggleRight()" title="Chiudi dettagli" aria-label="Chiudi dettagli" data-icon="x"></button></header>
+    <div class="session-tabs" role="group" aria-label="Sezione pannello destro"><button id="sessionTab" aria-pressed="true" onclick="Workspace.showRightTab('session')">Sessione</button><button id="modelsTab" aria-pressed="false" onclick="Workspace.showRightTab('models')">Modelli e memoria</button></div>
+    <div id="sessionBody" class="session-body"></div>
+    <div id="modelsPanel" class="session-body models-panel" hidden><div class="desc">Gestione Ollama: download, RAM e keep-alive non si applicano agli altri provider.</div>
+      <div class="notice err" id="modelsError" style="display:none"></div>
+
+      <details open><summary>Memoria del computer</summary>
+      <div class="mem-bar" id="memBar"></div>
+      <div class="mem-legend" id="memLegend"></div>
+      <div id="memRunning"></div>
+      <div class="mem-actions">
+        <button class="btn btn-secondary" id="memUnloadAll" onclick="Models.unload('')">Libera la memoria</button>
+      </div>
+      <div class="form-group" style="margin-top:14px">
+        <label for="keepAliveSelect">Per quanto tenere il modello in memoria</label>
+        <div class="desc">Dopo l’ultima risposta il modello resta nella RAM, così la risposta successiva parte subito. Più resta, meno aspetti, ma più RAM occupa. Se la RAM è poca, scegli un tempo breve: ricaricare un modello costa alcuni secondi.</div>
+        <select class="form-select" id="keepAliveSelect" onchange="Models.setKeepAlive(this.value)"></select>
+      </div>
+
+      </details><details open><summary>Modelli installati</summary>
+      <div id="modelList"></div>
+
+      </details><details open><summary>Scarica un modello</summary>
+      <div class="desc" style="margin-bottom:8px">Serve internet e spazio sul disco. L’elenco dei modelli disponibili è su <a href="https://ollama.com/library" target="_blank" rel="noopener">ollama.com/library</a>: copia il nome completo, per esempio <code>llama3.1:8b</code>.</div>
+      <div class="pull-row">
+        <input type="text" class="form-input" id="pullInput" aria-label="Nome del modello" placeholder="Nome del modello, per esempio qwen3.5:4b" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();Models.startPull();}">
+        <button class="btn btn-primary" id="pullBtn" onclick="Models.startPull()">Scarica</button>
+      </div>
+      <div class="notice err" id="pullError" style="display:none"></div>
+      <div class="pull-box" id="pullBox" style="display:none">
+        <div class="mem-bar"><span class="seg models" id="pullFill" style="width:0%"></span></div>
+        <div class="pull-line">
+          <span id="pullText"></span>
+          <button class="btn btn-secondary btn-sm" id="pullCancel" onclick="Models.cancelPull()">Annulla</button>
+        </div>
+      </div>
+      </details>
+    </div>
+  </aside>
+</div>
+<div class="modal-overlay" id="modelPicker" role="dialog" aria-modal="true" aria-label="Scegli un modello"><div class="modal picker-modal"><div class="modal-header"><div class="modal-title">Scegli un modello</div><button class="icon-btn" data-icon="x" aria-label="Chiudi" onclick="Modals.close('modelPicker')"></button></div><div class="modal-body"><input class="form-input" id="modelFilter" placeholder="Cerca modello…" aria-label="Cerca modello" oninput="Workspace.renderModels()"><div class="model-filters" role="group" aria-label="Filtra per destinazione">
+<button type="button" data-place="all" aria-pressed="true" onclick="Workspace.filterModels(this)">Tutti</button>
+<button type="button" data-place="local" aria-pressed="false" onclick="Workspace.filterModels(this)">Ollama locale</button>
+<button type="button" data-place="external" aria-pressed="false" onclick="Workspace.filterModels(this)">Cloud e provider</button>
+</div><div id="modelCards"></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="Workspace.refreshPicker(true)">Aggiorna elenco</button><button class="btn btn-secondary" onclick="Modals.close('modelPicker');Models.open()">Gestisci modelli</button></div></div></div>
+
+
+<div class="modal-overlay" id="imageModal" role="dialog" aria-modal="true" aria-label="Anteprima immagine"><div class="modal"><div class="modal-header"><div class="modal-title" id="imageTitle">Immagine</div><button type="button" class="modal-close" aria-label="Chiudi" onclick="Attach.closePreview()" data-icon="x"></button></div><div class="modal-body"><img id="imagePreview" alt="Anteprima dell'immagine allegata" style="display:block;max-width:100%;max-height:70vh;margin:auto;object-fit:contain"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="Attach.closePreview()">Chiudi</button></div></div></div>
+<div class="modal-overlay" id="projectModal" role="dialog" aria-modal="true" aria-label="Configura progetto">
+  <form class="modal" id="projectForm" onsubmit="event.preventDefault();Projects.save()">
+    <div class="modal-header"><div class="modal-title" id="projectTitle">Nuovo progetto</div><button type="button" class="modal-close" aria-label="Chiudi" onclick="Modals.close('projectModal')" data-icon="x"></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label for="projectName">Nome</label><input id="projectName" class="form-input" required maxlength="80"></div>
+      <div class="form-group"><label>Colore</label><div class="project-choices" id="projectColors"></div></div>
+      <div class="form-group"><label>Icona</label><div class="project-choices" id="projectIcons"></div></div>
+      <div class="form-group"><label for="projectInstructions">Istruzioni del progetto</label><textarea class="form-textarea" id="projectInstructions" rows="4" maxlength="12000" placeholder="Istruzioni condivise dalle chat del progetto"></textarea></div>
+      <div class="form-group"><label for="projectModel">Modello predefinito</label><select class="form-select" id="projectModel"></select><div class="desc">Si applica alle nuove chat; puoi scegliere un altro modello nel compositore.</div><label id="projectApplyModelRow" class="check-label" hidden><input type="checkbox" id="projectApplyModel"> Applica anche a tutte le chat esistenti (archiviate incluse)</label></div>
+      <div class="form-group"><label>Parametri di generazione</label><div class="desc">Lascia vuoto per ereditare il valore generale.</div><div id="projectParameters"></div><div class="project-param"><label for="project-think">Thinking</label><select class="form-select" id="project-think"><option value="">Eredita</option><option value="acceso">Acceso</option><option value="spento">Spento</option></select></div></div>
+      <div class="form-group"><label for="projectMemory">Memoria</label><select class="form-select" id="projectMemory"><option value="isolated">Solo memoria del progetto</option><option value="combined">Memoria globale e del progetto</option><option value="disabled">Memoria disattivata</option></select><div class="desc">L'interruttore generale della memoria ha sempre precedenza.</div></div>
+      <div class="form-group"><label><input type="checkbox" id="projectRag" checked> Consulta i documenti del progetto (RAG)</label><div class="desc">Richiede il Context Manager attivo.</div><button type="button" class="btn btn-secondary" id="projectDocuments" hidden>Apri biblioteca documentale</button></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-danger" id="projectRemove" hidden>Elimina</button><button type="button" class="btn btn-secondary" onclick="Modals.close('projectModal')">Annulla</button><button type="submit" class="btn btn-primary" id="projectSave">Salva progetto</button></div>
+  </form>
+</div>
+<div class="modal-overlay" id="projectMoveModal" role="dialog" aria-modal="true" aria-label="Sposta conversazioni">
+  <form class="modal project-small-modal" onsubmit="event.preventDefault();Projects.applyMove()">
+    <div class="modal-header"><div class="modal-title">Sposta conversazioni</div><button type="button" class="modal-close" aria-label="Chiudi" onclick="Modals.close('projectMoveModal')" data-icon="x"></button></div>
+    <div class="modal-body"><div class="form-group"><label for="projectDestination">Destinazione</label><select id="projectDestination" class="form-select"></select></div><div class="desc">Messaggi, allegati e stato di archivio restano invariati. Le informazioni già presenti nella cronologia non vengono rimosse; le proposte di memoria non approvate vengono scartate se cambia il progetto.</div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="Modals.close('projectMoveModal')">Annulla</button><button class="btn btn-primary" type="submit">Sposta</button></div>
+  </form>
+</div>
+<div class="modal-overlay" id="projectDeleteModal" role="dialog" aria-modal="true" aria-label="Elimina progetto">
+  <form class="modal project-small-modal" onsubmit="event.preventDefault();Projects.applyDelete()">
+    <div class="modal-header"><div class="modal-title">Elimina progetto</div><button type="button" class="modal-close" aria-label="Chiudi" onclick="Modals.close('projectDeleteModal')" data-icon="x"></button></div>
+    <div class="modal-body"><p id="projectDeleteInfo"></p><div class="form-group"><label><input type="radio" name="projectDeleteMode" value="keep" checked onchange="Projects.deleteMode()"> Conserva le conversazioni</label><label><input type="radio" name="projectDeleteMode" value="delete" onchange="Projects.deleteMode()"> Elimina anche le conversazioni</label></div><p class="desc">In entrambi i casi verranno eliminate le impostazioni, le note, le proposte e tutti i documenti del progetto. Le note globali non verranno modificate.</p><div class="form-group" id="projectConfirmGroup" hidden><label for="projectConfirm">Digita il nome del progetto per confermare</label><input id="projectConfirm" class="form-input" oninput="Projects.deleteMode()"></div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="Modals.close('projectDeleteModal')">Annulla</button><button class="btn btn-danger" type="submit" id="projectDeleteButton">Elimina progetto</button></div>
+  </form>
+</div>
+
+<div class="modal-overlay" id="ragModal" role="dialog" aria-modal="true" aria-label="Biblioteca documentale">
+  <div class="modal rag-modal">
+    <div class="modal-header"><div class="modal-title" id="ragTitle">Documenti del progetto</div><button class="modal-close" aria-label="Chiudi" onclick="Modals.close('ragModal')" data-icon="x"></button></div>
+    <div class="modal-body">
+      <div id="ragQuota" class="desc"></div><progress id="ragProgress" max="100" value="0"></progress>
+      <div class="rag-drop" id="ragDrop" ondragover="event.preventDefault()" ondrop="event.preventDefault();RagUI.importFiles(event.dataTransfer.files)">
+        <strong>Aggiungi documenti</strong><div class="desc">File di testo, PDF testuali, DOCX, ODT, RTF, EPUB e sorgenti. Trascina file o selezionali.</div>
+        <div class="rag-actions"><button class="btn btn-primary" onclick="document.getElementById('ragFiles').click()">Seleziona file</button><button class="btn btn-secondary" onclick="document.getElementById('ragFolder').click()">Cartella</button></div>
+        <input type="file" id="ragFiles" multiple hidden onchange="RagUI.importFiles(this.files);this.value=''">
+        <input type="file" id="ragFolder" webkitdirectory multiple hidden onchange="RagUI.importFiles(this.files);this.value=''">
+        <input type="file" id="ragReplace" hidden onchange="RagUI.replaceFile(this.files[0]);this.value=''">
+      </div>
+      <div class="desc" id="ragStatus" aria-live="polite"></div><div id="ragErrors" class="desc" aria-live="polite"></div>
+      <input class="form-input" id="ragSearch" aria-label="Filtra per nome documento" placeholder="Filtra per nome documento…" oninput="RagUI.render()">
+      <div id="ragList"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="Modals.close('ragModal')">Chiudi</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="ragPreviewModal" role="dialog" aria-modal="true" aria-label="Testo del documento">
+  <div class="modal rag-modal"><div class="modal-header"><div class="modal-title" id="ragPreviewTitle"></div><button class="modal-close" aria-label="Chiudi" onclick="Modals.close('ragPreviewModal')" data-icon="x"></button></div><div class="modal-body"><pre id="ragPreviewText" class="rag-preview"></pre></div><div class="modal-footer"><button class="btn btn-secondary" onclick="Modals.close('ragPreviewModal')">Chiudi</button></div></div>
+</div>
+<!-- Settings Modal -->
+<div class="modal-overlay" id="webSourcesModal" role="dialog" aria-modal="true" aria-labelledby="webSourcesTitle">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title" id="webSourcesTitle">Fonti web</h2>
+      <button class="modal-close" aria-label="Chiudi fonti" onclick="Modals.close('webSourcesModal')">×</button>
+    </div>
+    <div class="modal-body" id="webSourcesBody"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="webOptionsModal" role="dialog" aria-modal="true" aria-label="Ricerca web"><div class="modal"><div class="modal-header"><div class="modal-title">Ricerca web · Conversazione</div><button class="modal-close" aria-label="Chiudi" onclick="Modals.close('webOptionsModal')">×</button></div><div class="modal-body">
+<p class="desc" id="webCompatibility" role="status" hidden></p><label>Operazione<select class="form-select" id="web_operation" onchange="WebUI.describeOperation()"><option value="smart">Decide il modello</option><option value="search">Cerca sempre</option><option value="url">Solo lettura URL</option><option value="both">URL + ricerca</option><option value="tools">Strumenti Ollama (ricerca su decisione del modello)</option><option value="research">Deep Research (3 ricerche)</option></select></label>
+<label>Motore<select class="form-select" id="webEngine"></select></label><p class="desc">Per leggere URL non serve un motore.</p><button class="btn btn-secondary" onclick="WebUI.configureFromOptions()">Configura motori</button>
+<details class="web-advanced"><summary>Filtri e lettura delle pagine</summary>
+<label>Profilo<select class="form-select" id="web_profile"><option value="">Predefinito</option><option value="rapida">Rapida</option><option value="standard">Standard</option><option value="estesa">Estesa</option></select></label>
+<label>Acquisizione<select class="form-select" id="web_mode"><option value="adaptive">Adattiva</option><option value="extracts">Estratti pertinenti</option><option value="full">Documento completo entro budget</option></select></label>
+<label>Periodo<select class="form-select" id="web_period"><option value="">Qualsiasi</option><option value="day">24 ore</option><option value="week">Settimana</option><option value="month">Mese</option><option value="year">Anno</option></select></label>
+<label>Lingua<select class="form-select" id="web_language"><option value="">Tutte</option><option value="prefer-it">Preferisci italiano</option><option value="it">Solo italiano</option><option value="en">Solo inglese</option></select></label>
+<label>Includi domini (separati da virgola)<input class="form-input" id="webInclude"></label><label>Escludi domini<input class="form-input" id="webExclude"></label><label><input type="checkbox" id="webPreview"> Anteprima solo nelle modalità manuali</label><p class="desc">Il motore riceve le parole cercate. In modalità lettura, i siti indicati ricevono direttamente la richiesta.</p>
+</details>
+</div><div class="modal-footer"><button class="btn btn-secondary" onclick="Modals.close('webOptionsModal')">Annulla</button><button class="btn btn-primary" onclick="WebUI.saveOptions()">Salva</button></div></div></div>
+<div class="modal-overlay" id="webSettingsModal" role="dialog" aria-modal="true" aria-label="Impostazioni ricerca web"><div class="modal"><div class="modal-header"><div class="modal-title">Ricerca web · Impostazioni</div><button class="modal-close" aria-label="Chiudi" onclick="Modals.close('webSettingsModal')">×</button></div><div class="modal-body">
+<div class="web-summary">
+  <label for="webDefault">Motore di ricerca</label>
+  <select class="form-select" id="webDefault" onchange="WebUI.describeEngine()"></select>
+  <p id="webEngineHint" class="desc"></p>
+  <div class="web-actions">
+    <button id="webTestButton" class="btn btn-primary" onclick="WebUI.test()">Prova una ricerca</button>
+    <button class="btn btn-secondary" onclick="WebUI.manage()">Gestisci motori</button>
+  </div>
+  <div role="status"><p id="webTestResult" class="desc"></p><ol id="webTestTitles"></ol></div>
+</div>
+<section id="webManageEngines" hidden>
+  <div class="web-actions"><h3 tabindex="-1">Motori disponibili</h3>
+    <button class="btn btn-secondary" onclick="WebUI.manage(false)">Chiudi</button></div>
+  <div id="webEngineCards"></div>
+  <section id="webEditor" class="web-engine-form" hidden>
+    <h3 id="webEditorTitle"></h3>
+    <label>Chiave API per questa sessione<input class="form-input" id="webKey" type="password" maxlength="4096" autocomplete="off"></label>
+    <p class="desc" id="webCredential"></p>
+    <div class="web-actions">
+      <button class="btn btn-primary" onclick="WebUI.key()">Attiva chiave</button>
+      <button class="btn btn-secondary" id="webForget" onclick="WebUI.key(true)">Dimentica chiave</button>
+      <button class="btn btn-secondary" onclick="WebUI.resetEditor()">Annulla</button>
+    </div>
+    <p id="webEditorStatus" role="status"></p>
+  </section>
+</section>
+<div class="web-preferences">
+  <label>Lingua dei risultati<select class="form-select" id="webLanguage"><option value="">Automatica</option><option value="prefer-it">Preferisci italiano</option><option value="it">Solo italiano</option><option value="en">Solo inglese</option></select></label>
+  <label>Area geografica<select class="form-select" id="webRegion"><option value="">Automatica</option><option value="it">Italia</option><option value="gb">Regno Unito</option><option value="us">Stati Uniti</option><option value="fr">Francia</option><option value="de">Germania</option><option value="es">Spagna</option></select></label>
+</div>
+<p class="desc">L’area geografica orienta i risultati di DuckDuckGo, Brave e Serper.</p>
+<details class="web-advanced"><summary>Impostazioni avanzate</summary>
+<p class="desc" id="webCurrent"></p>
+<button class="btn btn-secondary" onclick="WebUI.open()">Opzioni di questa chat</button>
+<label>Prima riserva<select class="form-select" id="webSecondary"></select></label>
+<p class="desc">Deep Research può usare la prima riserva per confrontare le fonti.</p>
+<details><summary>Altre riserve per la ricerca automatica</summary>
+<div id="webBackups"></div></details>
+<p class="desc">Se la ricerca fallisce o non trova testi, le riserve autorizzate ricevono la stessa ricerca, in ordine. Le API possono avere costi. Scegliendo un motore nella singola chat escludi le riserve.</p>
+<h3>Nuove chat</h3>
+<label>Operazione<select class="form-select" id="webDefaultOperation"><option value="smart">Decide il modello</option><option value="search">Cerca sempre</option><option value="url">Solo lettura URL</option><option value="both">URL + ricerca</option></select></label>
+<label>Profilo di ricerca<select class="form-select" id="webDefaultProfile"><option value="rapida">Rapida</option><option value="standard">Standard</option><option value="estesa">Estesa</option></select></label>
+<label><input id="webDefaultPreview" type="checkbox"> Rivedi le parole solo nelle modalità manuali</label>
+<label><input id="webWarning" type="checkbox"> Mostra l’avviso quando attivi Web per la prima volta in una chat</label>
+<details class="web-advanced"><summary>Profili di ricerca</summary><div id="webProfiles"></div><button class="btn btn-secondary" onclick="WebUI.resetProfiles()">Ripristina profili</button></details><details class="web-advanced"><summary>Limiti e cache</summary><div id="webLimits" class="web-limits"></div><label><input type="checkbox" id="webCache"> Cache RAM facoltativa (chat non temporanee)</label><button class="btn btn-secondary" onclick="WebUI.clear()">Svuota cache</button><label><input type="checkbox" id="webExport"> Estratti nelle esportazioni Markdown</label></details></details><p id="webSettingsStatus" role="status" class="desc"></p></div><div class="modal-footer"><button id="webSettingsClose" class="btn btn-secondary" onclick="Modals.close('webSettingsModal')">Chiudi</button><button class="btn btn-primary" onclick="WebUI.saveSettings()">Salva impostazioni Web</button></div></div></div>
+<section id="settingsModal" class="settings-page" aria-labelledby="settingsHeading">
+  <header class="settings-head">
+    <button class="icon-btn" id="settingsBack" aria-label="Torna alla chat" title="Torna alla chat" data-icon="back" onclick="Modals.close('settingsModal')"></button>
+    <h1 id="settingsHeading">Impostazioni</h1>
+    <div class="settings-find">
+      <span data-icon="search" aria-hidden="true"></span>
+      <input id="settingsFind" type="search" autocomplete="off" placeholder="Cerca nelle impostazioni" aria-label="Cerca nelle impostazioni" aria-controls="settingsResults" oninput="Settings.find(this.value)" onkeydown="Settings.searchKey(event)">
+    </div>
+    <button class="btn btn-secondary settings-stop" id="settingsStop" onclick="Chats.stop()" hidden>Stop</button>
+    <button class="icon-btn settings-close" aria-label="Chiudi impostazioni" title="Chiudi impostazioni" data-icon="x" onclick="Modals.close('settingsModal')"></button>
+  </header>
+  <div class="settings-shell">
+      <nav class="tabs" aria-label="Categorie delle impostazioni">
+        <div class="tab-section">Preferenze</div>
+        <button class="tab" data-tab="profile" type="button"><span data-icon="user"></span>Profilo</button>
+        <button class="tab" data-tab="model" type="button"><span data-icon="cpu"></span>Modelli e provider</button>
+        <button class="tab" data-tab="chat" type="button"><span data-icon="chat"></span>Risposte e contesto</button>
+        <button class="tab" data-tab="web" type="button"><span data-icon="globe"></span>Ricerca web</button>
+        <button class="tab" data-tab="tools" type="button"><span data-icon="plus"></span>Strumenti</button>
+        <div class="tab-section">Personalizzazione</div>
+        <button class="tab" data-tab="memory" type="button"><span data-icon="brain"></span>Memoria</button>
+        <button class="tab" data-tab="personas" type="button"><span data-icon="library"></span>Persone e prompt</button>
+        <button class="tab" data-tab="ui" type="button"><span data-icon="palette"></span>Aspetto</button>
+        <button class="tab" data-tab="workspace" type="button"><span data-icon="panelright"></span>Interfaccia</button>
+        <div class="tab-section">Archivio</div>
+        <button class="tab" data-tab="data" type="button"><span data-icon="shield"></span>Dati e privacy</button>
+      </nav>
+      <div class="settings-content">
+        <div id="settingsResults" hidden>
+          <p role="status" id="settingsCount"></p>
+          <div id="settingsMatches"></div>
+        </div>
+        <select id="settingsCategory" class="form-select" aria-label="Categoria delle impostazioni" onchange="Settings.selectCategory(this.value)"><option value="profile">Profilo</option><option value="model">Modelli e provider</option><option value="chat">Risposte e contesto</option><option value="web">Ricerca web</option><option value="tools">Strumenti</option><option value="memory">Memoria</option><option value="personas">Persone e prompt</option><option value="ui">Aspetto</option><option value="workspace">Interfaccia</option><option value="data">Dati e privacy</option></select>
+        <section class="tab-panel" data-panel="profile"><h2 tabindex="-1">Profilo</h2>
+        <h3>Identità</h3>
+        <div class="photo-controls"><span id="photoSample"></span><button id="chooseProfilePhoto" class="btn btn-secondary" onclick="document.getElementById('photoFile').click()">Scegli foto</button>
+        <input hidden type="file" id="photoFile" accept="image/png,image/jpeg,image/webp" onchange="Settings.choosePhoto(this)">
+        <input type="hidden" id="settingPhoto"><button class="btn btn-secondary" onclick="Settings.resetPhoto()">Ripristina avatar</button></div>
+        <p class="desc">La foto viene ritagliata al centro. Rimane sul computer ed è inclusa nel backup completo.</p>
+        <div class="form-group"><label for="settingFullName">Nome e cognome</label><input class="form-input" id="settingFullName" maxlength="60" placeholder="Facoltativo"></div>
+        <div class="form-group"><label for="settingProfileName">Come vuoi che ti chiami Gerviso?</label><input class="form-input" id="settingProfileName" maxlength="60" placeholder="Il tuo nome"><div class="desc">Solo per l'interfaccia locale; non viene aggiunto alle istruzioni del modello.</div></div>
+        <div class="form-group"><label for="settingProfileAvatar">Avatar</label><select class="form-select" id="settingProfileAvatar" onchange="Settings.paintPhoto()"><option value="user">Profilo</option><option value="circle">Cerchio</option><option value="star">Stella</option><option value="orbit">Orbita</option><option value="leaf">Foglia</option></select></div>
+        <h3>Preferenze di utilizzo</h3>
+        <div class="form-group">
+          <label for="settingSendKey">Tasto per inviare il messaggio</label>
+          <select class="form-select" id="settingSendKey">
+            <option value="enter">Invio (Maiusc+Invio per andare a capo)</option>
+            <option value="ctrl_enter">Ctrl+Invio (Invio va a capo)</option>
+          </select>
+          <div class="desc">Scegli Ctrl+Invio se preferisci usare Invio per andare a capo.</div>
+        </div><div class="form-group"><label for="settingBrowser">Apri Gerviso con</label><select class="form-select" id="settingBrowser"></select><div class="desc">Dal prossimo avvio. Se il browser non è disponibile viene usato quello di sistema.</div></div>
+        </section>
+        <section class="tab-panel" data-panel="model"><h2 tabindex="-1">Modelli e provider</h2>
+
+        <div class="form-group">
+          <label for="settingModel">Modello predefinito</label>
+          <div class="desc">Con «Nessuno» scegli il modello all’apertura di una chat. Il modello del progetto ha la precedenza.</div>
+          <select class="form-select" id="settingModel"></select>
+        </div>
+        <div class="form-group"><label for="settingKeepAlive">Tempo in memoria del modello</label><select class="form-select" id="settingKeepAlive"></select><div class="desc">Dopo l’ultima risposta, Ollama può liberare la RAM anche prima del tempo indicato.</div></div>
+        
+        <div class="form-group">
+          <label for="settingOllamaUrl">Indirizzo di Ollama</label>
+          <div class="desc">Sul computer locale puoi usare HTTP. Per Ollama remoto indica HTTPS e porta, ad esempio https://server.example:11434. Il server verrà contattato per caricare i modelli.</div>
+          <input type="text" class="form-input" id="settingOllamaUrl">
+        </div>
+        <details class="form-group" id="providerSettings"><summary>Aggiungi o gestisci un provider</summary>
+          <div class="desc">Ollama resta indipendente. I provider esterni ricevono il contesto selezionato, inclusi eventuali memoria, documenti RAG, immagini e sorgenti. Le API remote possono avere costi separati. Configura solo collegamenti fidati e account idonei.</div>
+          <label for="providerList">Collegamenti salvati</label><select class="form-select" id="providerList" onchange="Settings.editProvider()"></select>
+          <label for="providerKind">Provider</label><select class="form-select" id="providerKind" onchange="Settings.providerPreset()"></select>
+          <div class="desc">Scegli il servizio, salva il collegamento e verifica la connessione per trovare i modelli.</div>
+          <details id="providerAdvanced"><summary>Configurazione avanzata</summary>
+          <label for="providerId">ID univoco collegamento</label><input class="form-input" id="providerId" placeholder="es. studio" maxlength="30">
+          <label for="providerUrl">URL base API</label><input class="form-input" id="providerUrl" placeholder="http://127.0.0.1:1234/v1" autocomplete="off">
+          <label class="check-label"><input type="checkbox" id="providerAuth"> Richiede credenziale backend</label>
+          <label class="check-label"><input type="checkbox" id="providerSampling"> Invia temperatura e top-p (solo se supportati)</label>
+          <label class="check-label"><input type="checkbox" id="providerUsage"> Richiedi statistiche SSE</label>
+          <label for="providerTokenField">Campo limite risposta</label><select class="form-select" id="providerTokenField"><option>max_tokens</option><option>max_completion_tokens</option></select>
+          <label for="providerModels">Modelli (JSON: ID o oggetti con context_length, output_limit, vision)</label><textarea class="form-input" id="providerModels" rows="5" spellcheck="false" placeholder='["modello"]'></textarea>
+          </details>
+          <div id="providerAccess" hidden>
+          <label for="providerKey">Chiave API per questa sessione</label><input class="form-input" type="password" id="providerKey" autocomplete="off" maxlength="4096" placeholder="Incolla la chiave del servizio">
+          <div class="desc">Si cancella alla chiusura del server. Non viene salvata nei file di Gerviso.</div>
+          <button type="button" class="btn btn-secondary" id="forgetProvider" onclick="Settings.forgetProviderKey()">Rimuovi chiave temporanea</button></div>
+          <div class="desc" id="providerCredential"></div>
+          <button type="button" class="btn btn-secondary" onclick="Settings.saveProvider()">Salva collegamento</button>
+          <button type="button" class="btn btn-secondary" onclick="Settings.discoverProvider()">Verifica connessione</button>
+          <button type="button" class="btn btn-secondary" onclick="Settings.removeProvider()">Rimuovi collegamento</button>
+          <div id="providerCatalog"></div><div class="desc" id="providerStatus" role="status"></div>
+        </details>
+        </section>
+        <section class="tab-panel" data-panel="chat"><h2 tabindex="-1">Risposte e contesto</h2>
+<div class="form-group">
+          <label for="settingCtx">Dimensione del contesto</label>
+          <div class="desc">Quanto testo il modello tiene presente in una chat. Più alto = più RAM e risposte più lente. Con 16 GB di RAM, 8.192 è un buon compromesso.</div>
+          <select class="form-select" id="settingCtx"></select><div class="desc" id="settingCtxHint">Contesti grandi possono richiedere molta RAM. Non vengono aumentati automaticamente.</div>
+          <button type="button" class="btn btn-secondary btn-sm" id="restoreCtx" hidden></button>
+        </div><div class="form-group">
+          <label for="settingThink">Thinking (ragionamento)</label>
+          <div class="desc">Funziona solo con i modelli che lo supportano (per esempio Qwen3.5). Preferenza globale, salvo impostazioni del progetto. Alcuni modelli impongono il ragionamento.</div>
+          <select class="form-select" id="settingThink">
+            
+            <option value="spento">spento</option>
+            <option value="acceso">acceso</option>
+          </select>
+        </div><div class="form-group"><label><input type="checkbox" id="settingSmartContext"> Gestione intelligente del contesto</label><div class="desc">Conserva i messaggi più recenti e quelli importanti entro il budget stimato. I riassunti si generano solo su richiesta, dal pannello Sessione. Le risposte senza limite esplicito usano una riserva automatica.</div></div>
+        
+        <div class="form-group">
+          <label for="settingSystemPrompt">Istruzioni di base per l’IA</label>
+          <div class="desc">Il carattere di base dell’IA. Una persona scelta nel compositore ha la precedenza su queste istruzioni.</div>
+          <textarea class="form-textarea" id="settingSystemPrompt"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="settingTemp">Creatività <span class="slider-value" id="tempValue"></span></label>
+          <div class="desc">Bassa = risposte precise e prevedibili (riassunti, documenti). Alta = più fantasia.</div>
+          <input type="range" class="form-slider" id="settingTemp" min="0" max="2" step="0.01" oninput="$('#tempValue').textContent=this.value">
+        </div>
+        
+        
+        <details id="responseAdvanced"><summary>Parametri avanzati</summary><div class="form-group">
+          <label for="settingTopP">Varietà delle parole (Top P) <span class="slider-value" id="topPValue"></span></label>
+          <div class="desc">Più basso = parole più sicure; più alto = vocabolario più vario. Di solito si lascia 0,9.</div>
+          <input type="range" class="form-slider" id="settingTopP" min="0" max="1" step="0.01" oninput="$('#topPValue').textContent=this.value">
+        </div><div class="form-group">
+          <label for="settingRepeat">Anti-ripetizione <span class="slider-value" id="repeatValue"></span></label>
+          <div class="desc">Più alto = l’IA evita di ripetere le stesse frasi. Sopra 1,3 le risposte possono peggiorare.</div>
+          <input type="range" class="form-slider" id="settingRepeat" min="0.5" max="2" step="0.01" oninput="$('#repeatValue').textContent=this.value">
+        </div><div class="form-group">
+          <label for="settingMaxTokens">Lunghezza massima della risposta <span class="slider-value" id="maxTokValue"></span></label>
+          <div class="desc">In token (circa 3 caratteri ciascuno). 0 = nessun limite.</div>
+          <input type="range" class="form-slider" id="settingMaxTokens" min="0" max="32768" step="1" oninput="Settings.showMax(this.value)">
+        </div></details>
+        </section>
+        <section class="tab-panel" data-panel="web"><h2 tabindex="-1">Ricerca web</h2>
+<div class="form-group" id="webSettingsHost"></div>
+        </section>
+        <section class="tab-panel" data-panel="tools"><h2 tabindex="-1">Strumenti</h2>
+<div class="form-group"><label for="settingAttachmentMode">Elaborazione allegati</label><select class="form-select" id="settingAttachmentMode"><option value="auto">Automatica</option><option value="full">Integrale (avviso se non entra)</option><option value="relevant">Estratti pertinenti</option></select><div class="desc">Gli originali restano salvati; gli estratti possono essere incompleti.</div></div><div class="form-group">
+<p class="desc">Gli strumenti della conversazione si scelgono dal menu +. Per Deep Research e Tool calling valgono le opzioni e le conferme Web della chat.</p>
+</div>
+        </section>
+        <section class="tab-panel" data-panel="memory"><h2 tabindex="-1">Memoria</h2>
+<div class="desc" style="margin-bottom:10px">Note personali locali. Con il contesto intelligente si selezionano le note pertinenti; quelle prioritarie hanno precedenza. Le chat temporanee non leggono i ricordi e non creano proposte.</div>
+        <div class="form-group"><label><input type="checkbox" id="settingMemoryEnabled"> Abilita memoria personale</label><label><input type="checkbox" id="settingExternalMemory"> Consenti le note personali e di progetto anche ai modelli esterni</label>
+        <div class="desc">Vale per Ollama Cloud, server remoti e tutti i provider compatibili. Le chat temporanee escludono sempre le note. Il modello riceve comunque i messaggi, gli allegati e gli estratti selezionati. Spegnere Web ferma solo le ricerche.</div>
+        <label><input type="checkbox" id="settingMemorySuggestions"> Proponi ricordi da preferenze esplicite</label><div class="desc">Nessun salvataggio senza approvazione. Queste preferenze si applicano premendo Salva.</div></div>
+        <div class="form-group" id="noteScopeGroup" hidden><label for="noteScope">Ambito dei ricordi</label><select class="form-select" id="noteScope" onchange="Notes.selectScope(this.value)"></select></div>
+        <div class="note-summary" id="noteSummary"></div><div id="noteProposals"></div>
+        <div class="prompt-tools"><input id="noteSearch" aria-label="Cerca nei ricordi" class="form-input" placeholder="Cerca nei ricordi…" oninput="Notes.render()"><select class="form-select" id="noteFilter" aria-label="Filtra i ricordi" onchange="Notes.render()"><option value="">Tutte le categorie</option><option>Generale</option><option>Preferenze</option><option>Competenze</option><option>Progetti</option><option>Altro</option></select></div>
+        <div id="noteList"></div>
+        <div class="form-group" style="margin-top:14px">
+          <label for="noteInput" id="noteLabel">Nuova nota</label>
+          <textarea class="form-textarea note-input" id="noteInput" rows="2" placeholder="Per esempio: Mi chiamo Marco e vivo a Torino." oninput="Notes.updateCount()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();Notes.save();}"></textarea>
+          <select class="form-select" id="noteCategory" aria-label="Categoria del ricordo"><option>Generale</option><option>Preferenze</option><option>Competenze</option><option>Progetti</option><option>Altro</option></select><label><input type="checkbox" id="notePriority"> Ricordo prioritario</label>
+          <div class="desc" id="noteCount" style="margin-top:6px"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" id="noteSave" onclick="Notes.save()">Aggiungi nota</button>
+          <button class="btn btn-secondary" id="noteCancel" onclick="Notes.cancelEdit()" style="display:none">Annulla modifica</button>
+        </div>
+        </section>
+        <section class="tab-panel" data-panel="personas"><h2 tabindex="-1">Persone e prompt</h2>
+<details id="settingsPersonas"><summary>Persone</summary><div class="desc" style="margin-bottom:10px">Una persona è un insieme di istruzioni salvate con un nome (per esempio «Traduttore»). Si sceglie dal menu + nel compositore.</div>
+        <div class="persona-list" id="personaList"></div>
+        <div class="form-group">
+          <label for="personaName">Nome (massimo 80 caratteri)</label>
+          <input type="text" class="form-input" id="personaName" placeholder="Per esempio: Traduttore">
+        </div>
+        <div class="form-group">
+          <label for="personaPrompt">Istruzioni per l’IA (massimo 20.000 caratteri)</label>
+          <textarea class="form-textarea" id="personaPrompt" placeholder="Descrivi come deve comportarsi l’IA…"></textarea>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="Personas.save()">Salva persona</button>
+          <button class="btn btn-danger" id="personaDelete" onclick="Personas.remove()">Elimina</button>
+        </div></details>
+<details id="settingsPrompts"><summary>Libreria dei prompt</summary><div class="form-group"><div class="desc">Richieste già pronte. Nella casella di scrittura digita <kbd class="kbd">/</kbd> per sceglierne una: viene inserita nella casella, così puoi completarla prima di inviare. Le modifiche si salvano subito.</div></div>
+        <div class="prompt-tools">
+          <input type="text" class="form-input" id="promptSearch" aria-label="Cerca un prompt" placeholder="Cerca un prompt…" autocomplete="off" oninput="Prompts.render()">
+          <select class="form-select" id="promptFilter" aria-label="Filtra i prompt" onchange="Prompts.render()"></select>
+        </div>
+        <div id="promptList"></div>
+        <div class="form-group" style="margin-top:14px">
+          <label for="promptTitle" id="promptFormLabel">Nuovo prompt</label>
+          <input type="text" class="form-input" id="promptTitle" placeholder="Titolo breve, per esempio: Spiega questo codice" autocomplete="off">
+          <select class="form-select" id="promptCategory" title="Categoria" style="margin-top:8px"></select>
+          <textarea class="form-textarea note-input" id="promptText" aria-label="Testo del prompt" rows="4" placeholder="Il testo del prompt. Per i prompt che aspettano un contenuto, finisci con due a capo: basta incollare sotto." style="margin-top:8px" oninput="Prompts.updateCount()"></textarea>
+          <div class="desc" id="promptCount" style="margin-top:6px"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" id="promptSave" onclick="Prompts.save()">Aggiungi prompt</button>
+          <button class="btn btn-secondary" id="promptCancel" onclick="Prompts.cancelEdit()" style="display:none">Annulla modifica</button>
+        </div></details>
+        </section>
+        <section class="tab-panel" data-panel="ui"><h2 tabindex="-1">Aspetto</h2>
+<div class="form-group">
+          <label for="settingTheme">Tema</label>
+          <select class="form-select" id="settingTheme" onchange="Settings.previewAppearance()">
+            <option value="system">Segui il sistema</option>
+            <option value="dark">Scuro</option>
+            <option value="light">Chiaro</option>
+            <option value="custom">Personalizzato</option>
+          </select>
+          <div class="desc">Con «Personalizzato» i colori qui sotto decidono l'aspetto: il resto della
+            tavolozza (bordi, menu, sfondo secondario) viene calcolato da quelli.</div>
+        </div>
+        <div class="form-group" id="customColorsGroup" style="display:none">
+          <label>Colori del tema</label>
+          <div class="color-row">
+            <span class="color-pick"><input type="color" id="settingColorAccent" aria-label="Accento" oninput="Settings.previewAppearance()"><span>Accento</span></span>
+            <span class="color-pick"><input type="color" id="settingColorBg" aria-label="Sfondo" oninput="Settings.previewAppearance()"><span>Sfondo</span></span>
+            <span class="color-pick"><input type="color" id="settingColorText" aria-label="Testo" oninput="Settings.previewAppearance()"><span>Testo</span></span>
+          </div>
+          <div class="desc">Sfondo e testo decisi bene si riconoscono subito: scrivi una frase di prova nella chat
+            e guarda se le risposte si leggono comodamente. Il tema scuro o chiaro dei blocchi di codice
+            si sceglie da solo in base allo sfondo.</div>
+        </div>
+        <div class="form-group">
+          <label for="settingFontFamily">Carattere</label>
+          <select class="form-select" id="settingFontFamily" onchange="Settings.previewAppearance()">
+            <option value="">Di sistema</option>
+            <option value="serif">Con grazie (serif)</option>
+            <option value="mono">Monospazio</option>
+          </select>
+          <div class="desc">Vale per tutto il testo dell'app, non solo ai messaggi.</div>
+        </div>
+        <div class="form-group">
+          <label for="settingFontSize">Dimensione del carattere <span class="slider-value" id="fsValue">15px</span></label>
+          <input type="range" class="form-slider" id="settingFontSize" min="12" max="20" step="1" oninput="Settings.previewAppearance()">
+        </div>
+        
+        
+        
+        
+        
+        </section>
+        <section class="tab-panel" data-panel="workspace"><h2 tabindex="-1">Interfaccia</h2>
+<div class="form-group">
+          <label class="check-row"><input type="checkbox" id="settingLineNumbers"> Numeri di riga nel codice</label>
+          <div class="desc">Mostra la numerazione a sinistra dei blocchi di codice. Copiando o salvando il codice i numeri non vengono inclusi.</div>
+        </div><div class="form-group">
+          <label class="check-row"><input type="checkbox" id="settingCompact"> Interfaccia compatta</label>
+          <div class="desc">Meno spazio tra i messaggi e nei menu, per vedere più testo nella stessa schermata. Si cambia anche da Ctrl+K.</div>
+        </div><div class="form-group">
+          <label for="settingColumn">Larghezza della colonna <span class="slider-value" id="colValue">820px</span></label>
+          <input type="range" class="form-slider" id="settingColumn" min="560" max="1400" step="1" oninput="Settings.previewAppearance()">
+          <div class="desc">Quanto è larga la zona dei messaggi. Su uno schermo grande una colonna più larga mostra più codice per riga. Lo schermo intero si attiva con F11.</div>
+        </div><div class="form-group"><label for="settingTemporaryLayout">Chat temporanea — disposizione iniziale</label><select class="form-select" id="settingTemporaryLayout"><option value="both">Nascondi entrambe le barre</option><option value="left">Nascondi la barra sinistra</option><option value="none">Mantieni la disposizione</option></select></div>
+      
+
+        <div class="form-group"><label for="settingThinkingDisplay">Ragionamento</label><select class="form-select" id="settingThinkingDisplay"><option value="collapse">Comprimi al termine</option><option value="expand">Mantieni espanso</option></select></div>
+        <div class="form-group"><label for="settingMessageMap">Mappa dei messaggi</label><select class="form-select" id="settingMessageMap"><option value="auto">Sempre visibile nelle conversazioni</option><option value="hover">Al passaggio del mouse</option><option value="off">Disattivata</option></select></div>
+        </section>
+        <section class="tab-panel" data-panel="data"><h2 tabindex="-1">Dati e privacy</h2>
+        <div class="form-group backup-primary">
+          <h3 data-icon="shield">Backup e ripristino</h3>
+          <div class="desc">Lo ZIP contiene chat permanenti, documenti originali e configurazione privata. Conservalo al sicuro. Il ripristino è manuale e richiede la chiusura del programma.</div>
+          <button class="btn btn-primary" id="backupZip" onclick="RagUI.backup()">Backup completo ZIP (documenti inclusi)</button>
+          <details class="restore-help"><summary>Come ripristinare il backup</summary>
+            <ol>
+              <li>Chiudi tutte le istanze del programma e conserva una copia dell’archivio e della configurazione attuali.</li>
+              <li>Estrai uno ZIP creato da te in una cartella separata.</li>
+              <li>Segui le istruzioni nel manuale README.md, sezione «Ripristino del backup ZIP completo», per sostituire insieme database e configurazione nel profilo corretto.</li>
+              <li>Riapri l’app e verifica chat e documenti prima di eliminare le copie.</li>
+            </ol>
+          </details>
+        </div>
+        <div class="export-grid">
+          <div class="form-group">
+            <h3>Dati personali</h3>
+            <div class="desc">Copia leggibile di chat, memorie, persone, progetti, prompt, revisioni e allegati anche esclusi. Le chat temporanee e i documenti originali della biblioteca restano fuori.</div>
+            <button class="btn btn-secondary" id="exportJson" onclick="Settings.exportAll()">Esporta dati personali (JSON)</button>
+          </div>
+          <div class="form-group">
+            <h3>Preferenze e persone</h3>
+            <div class="desc">Trasferisci le impostazioni e le istruzioni su un altro computer. Prima di condividere il file controlla i testi e i percorsi. Chat e note restano escluse.</div>
+            <div class="export-actions">
+              <button class="btn btn-secondary" id="exportPrefs" onclick="Settings.exportSettings()">Esporta le impostazioni</button>
+              <button class="btn btn-secondary" id="importPrefs" onclick="Settings.importSettings()">Importa le impostazioni…</button>
+            </div>
+          </div>
+        </div>
+        <h3>File e archiviazione</h3>
+<div class="form-group"><label for="settingTemporaryRam">Soglia archivio temporaneo (RAM)</label><select class="form-select" id="settingTemporaryRam"><option value="0">Nessun limite applicativo</option><option value="128">128 MiB</option><option value="256">256 MiB</option><option value="512">512 MiB</option><option value="1024">1 GiB</option><option value="2048">2 GiB</option></select><div class="desc">Soglia per nuovi invii e revisioni, non un limite rigido alla RAM del processo.</div></div><div class="form-group">
+          <label for="settingSaveMode">Dove salvare i file</label>
+          <div class="desc">Vale per «Salva come file» e «Salva i file in .zip» sul codice scritto dall’IA. Un file con lo stesso nome non viene mai sovrascritto: al nome si aggiunge (1), (2)…</div>
+          <select class="form-select" id="settingSaveMode" onchange="Settings.showSaveDir()">
+            <option value="download">Nella cartella dei download</option>
+            <option value="custom">In un’altra cartella</option>
+            <option value="ask">Chiedimi ogni volta (Salva con nome)</option>
+          </select>
+          <div id="saveDirRow" style="display:none;margin-top:8px;gap:8px">
+            <input type="text" class="form-input" id="settingSaveDir" aria-label="Cartella di salvataggio" placeholder="/home/nome/Documenti/IA" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="desc" id="saveDirHint" style="margin-top:6px"></div>
+        </div>
+        <div class="form-group">
+          <label>Dove sono i tuoi dati</label>
+          <div class="desc">Chat e persone sono salvate in questo file, sul tuo computer. Copia manualmente il database soltanto ad applicazione chiusa.</div>
+          <code id="dataPath"></code>
+        </div>
+        <div class="form-group"><button class="btn btn-secondary" id="cleanIndex" onclick="Settings.cleanIndex()">Pulisci indice di ricerca</button></div>
+        <div class="form-group">
+          <button type="button" class="btn btn-secondary" id="quitGerviso" onclick="GervisoSession.quit()">Esci da Gerviso</button>
+        </div>
+        </section>
+      </div>
+  </div>
+  <footer class="settings-foot">
+      <button class="btn btn-secondary" onclick="Modals.close('settingsModal')">Annulla</button>
+      <button class="btn btn-primary" id="settingsWebSave" hidden onclick="WebUI.saveSettings()">Salva impostazioni Web</button>
+      <button class="btn btn-primary" id="settingsSave" onclick="Settings.save()">Salva</button>
+  </footer>
+</section>
+<!-- Modelli e memoria -->
+
+
+<!-- Command Palette -->
+<div class="cmd-overlay" id="cmdOverlay" role="dialog" aria-modal="true" aria-label="Comandi rapidi">
+  <div class="cmd-palette">
+    <div class="cmd-input-wrapper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input class="cmd-input" id="cmdInput" aria-label="Cerca un comando" placeholder="Cerca un comando..." oninput="Commands.filter(this.value)">
+    </div>
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
+<input type="file" id="settingsFile" accept=".json,application/json" style="display:none">
+<div id="dropGuide" hidden role="status"><div><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><strong></strong><span></span></div></div>
+<input type="file" id="fileInput" multiple style="display:none" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.md,.markdown,.csv,.tsv,.json,.log,.xml,.html,.htm,.css,.js,.py,.sh,.sql,.yaml,.yml,.ini,.cfg,.conf,.toml,.tex,.rst,.rtf,.docx,.odt,.epub,application/pdf,text/*">
+
+<!-- Finestra di conferma -->
+<div class="modal-overlay" id="dlgOverlay" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgText">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="dlgTitle"></div></div>
+    <div class="modal-body">
+      <div id="dlgText"></div>
+      <label hidden id="dlgRememberRow"><input type="checkbox" id="dlgRemember"> Non mostrare più</label>
+      <input type="text" class="form-input" id="dlgInput" aria-label="Valore" style="display:none">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="dlgCancel">Annulla</button>
+      <button class="btn btn-primary" id="dlgOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="220" viewBox="0 -20 1050 220">
+  <title>Gerviso</title>
+  <g fill-rule="evenodd">
+    <path id="G" d="M0 97 64 0H209L176 49H89L56 98 85 151H150V132H119L97 89H200V200H55Z"/>
+    <path id="e" transform="translate(217 0)" d="M0 101 33 51H121L150 96V141H48L61 162H147L122 200H31L0 151ZM46 110H106L94 89H60Z"/>
+    <path id="r" transform="translate(384 0)" d="M0 51H46V73L65 51H96L72 94H62L48 109V200H0Z"/>
+    <path id="v" transform="translate(490 0)" d="M0 51H52L86 143 122 51H174L106 200H65Z"/>
+    <path id="i" transform="translate(677 0)" d="M0 51H48V200H0ZM24 -20 54 10 24 40 -6 10Z"/>
+    <path id="s" transform="translate(742 0)" d="M31 51H144L120 89H50V104H116L141 129V160L114 200H0L24 162H94V145H27L3 121V93Z"/>
+    <path id="o" transform="translate(896 0)" d="M0 100 32 51H121L154 100V151L122 200H32L0 151ZM47 111V140L59 159H95L107 140V111L95 92H59Z"/>
+  </g>
+</svg>
